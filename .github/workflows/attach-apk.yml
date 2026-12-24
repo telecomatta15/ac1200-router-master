@@ -11,21 +11,25 @@ jobs:
     steps:
       - name: Download and verify APK
         run: |
-          curl -L --retry 3 -o AC1200RouterMaster-2.13.0-universal.apk "https://github.com/telecomatta15/ac1200-router-master/releases/download/v2.13.0/app.apk"
-          ls -l AC1200RouterMaster-2.13.0-universal.apk
-          echo "4d61ab4916e8d0db125e4f1caf072a0d1d501d3613acc0bda1c19bf3265cf6ca  AC1200RouterMaster-2.13.0-universal.apk" | sha256sum -c -
-      - name: Upload renamed APK
+          curl -L --retry 3 -o AC1200RouterMaster-2.13.1-universal.apk "https://tmpfiles.org/dl/1798128187.c55620e41100abda/wRAUmZEGGVmJ/ac1200routermaster-2.13.1-universal.apk"
+          ls -l AC1200RouterMaster-2.13.1-universal.apk
+          echo "0df01f8a8f4a60c59dc146c54b0e161aa5e4f7dad418bfb3d41e8c79fa567af8  AC1200RouterMaster-2.13.1-universal.apk" | sha256sum -c -
+      - name: Upload APK to v2.13.1
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: |
-          gh release upload v2.13.0 AC1200RouterMaster-2.13.0-universal.apk --clobber --repo "${{ github.repository }}"
-          gh release delete-asset v2.13.0 app.apk --yes --repo "${{ github.repository }}"
+        run: gh release upload v2.13.1 AC1200RouterMaster-2.13.1-universal.apk --clobber --repo "${{ github.repository }}"
       - name: Download and verify firmware
         run: |
-          curl -L --retry 3 -o tclinux-AC1200-original.bin "https://tmpfiles.org/dl/1798127847.53d7655a803498ab/wRAXmRER3I4c/tclinux-ac1200-original.bin"
+          curl -L --retry 3 -f -o tclinux-AC1200-original.bin "https://github.com/telecomatta15/ac1200-router-master/releases/download/v2.13.1/tclinux-AC1200-original.bin" || curl -L --retry 3 -o tclinux-AC1200-original.bin "https://github.com/telecomatta15/ac1200-router-master/releases/download/v2.13.0/tclinux-AC1200-original.bin"
           ls -l tclinux-AC1200-original.bin
           echo "feb5ee2f6d90c0ddfc97ac1a889c98c5caf567b41bd5ab619803df9ca5ef89fb  tclinux-AC1200-original.bin" | sha256sum -c -
-      - name: Upload firmware
+      - name: Upload firmware to v2.13.1
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: gh release upload v2.13.0 tclinux-AC1200-original.bin --repo "${{ github.repository }}"
+        run: gh release upload v2.13.1 tclinux-AC1200-original.bin --clobber --repo "${{ github.repository }}"
+      - name: Remove duplicate assets from v2.13.0
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release delete-asset v2.13.0 AC1200RouterMaster-2.13.0-universal.apk --yes --repo "${{ github.repository }}" || true
+          gh release delete-asset v2.13.0 tclinux-AC1200-original.bin --yes --repo "${{ github.repository }}" || true
