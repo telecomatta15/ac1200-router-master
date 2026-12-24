@@ -1,0 +1,20 @@
+name: attach-apk
+on:
+  push:
+    paths:
+      - '.github/workflows/attach-apk.yml'
+permissions:
+  contents: write
+jobs:
+  attach:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download and verify APK
+        run: |
+          curl -L --retry 3 -o app.apk "https://tmpfiles.org/dl/1798127560.faa452bb4872776f/wbApmVE2JZbY/ac1200routermaster-2.13.0-universal.apk"
+          ls -l app.apk
+          echo "4d61ab4916e8d0db125e4f1caf072a0d1d501d3613acc0bda1c19bf3265cf6ca  app.apk" | sha256sum -c -
+      - name: Upload to release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: gh release upload v2.13.0 app.apk --clobber
