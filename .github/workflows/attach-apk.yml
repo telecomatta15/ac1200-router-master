@@ -9,35 +9,31 @@ jobs:
   attach:
     runs-on: ubuntu-latest
     steps:
-      - name: Download the temporary parts from the release
+      - name: Download the temporary parts from v2.13.3
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           mkdir -p parts
-          gh release download v2.13.2 --repo "${{ github.repository }}" --pattern 'ac1200-2.13.2*' --dir parts
+          gh release download v2.13.3 --repo "${{ github.repository }}" --pattern 'apk2133-a*' --dir parts
           ls -l parts
       - name: Assemble and verify the APK
         run: |
-          cat "parts/ac1200-2.13.2-part0" "parts/ac1200-2.13.2.2-part1" "parts/ac1200-2.13.2-part2" > AC1200RouterMaster-2.13.2-universal.apk
-          ls -l AC1200RouterMaster-2.13.2-universal.apk
-          echo "e5dda81c1f6108408ceb105e0a1f86a50a1d02a828d65c0573c65e10aa2fc1f1  AC1200RouterMaster-2.13.2-universal.apk" | sha256sum -c -
-      - name: Upload the APK to v2.13.2
+          cat parts/apk2133-a0 parts/apk2133-a1 parts/apk2133-a2 parts/apk2133-a3 parts/apk2133-a4 > AC1200RouterMaster-2.13.3-universal.apk
+          ls -l AC1200RouterMaster-2.13.3-universal.apk
+          test "$(stat -c %s AC1200RouterMaster-2.13.3-universal.apk)" = "63470056"
+          echo "681ec88b3a6f891ef99491aa0c77a8048559b331db51d549722cadfd877092db  AC1200RouterMaster-2.13.3-universal.apk" | sha256sum -c -
+      - name: Upload the APK to v2.13.3
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: gh release upload v2.13.2 AC1200RouterMaster-2.13.2-universal.apk --clobber --repo "${{ github.repository }}"
-      - name: Download and verify the firmware
+        run: gh release upload v2.13.3 AC1200RouterMaster-2.13.3-universal.apk --clobber --repo "${{ github.repository }}"
+      - name: Verify the firmware asset
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          curl -L --retry 3 -f -o tclinux-AC1200-original.bin "https://github.com/telecomatta15/ac1200-router-master/releases/download/v2.13.2/tclinux-AC1200-original.bin" || curl -L --retry 3 -o tclinux-AC1200-original.bin "https://github.com/telecomatta15/ac1200-router-master/releases/download/v2.13.1/tclinux-AC1200-original.bin"
-          ls -l tclinux-AC1200-original.bin
-          echo "feb5ee2f6d90c0ddfc97ac1a889c98c5caf567b41bd5ab619803df9ca5ef89fb  tclinux-AC1200-original.bin" | sha256sum -c -
-      - name: Upload the firmware to v2.13.2
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: gh release upload v2.13.2 tclinux-AC1200-original.bin --clobber --repo "${{ github.repository }}"
+          gh release download v2.13.3 --repo "${{ github.repository }}" --pattern 'tclinux-AC1200-original.bin' --dir fw
+          echo "feb5ee2f6d90c0ddfc97ac1a889c98c5caf567b41bd5ab619803df9ca5ef89fb  fw/tclinux-AC1200-original.bin" | sha256sum -c -
       - name: Remove the temporary part files
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          gh release delete-asset v2.13.2 "ac1200-2.13.2-part0" --yes --repo "${{ github.repository }}" || true
-          gh release delete-asset v2.13.2 "ac1200-2.13.2.2-part1" --yes --repo "${{ github.repository }}" || true
-          gh release delete-asset v2.13.2 "ac1200-2.13.2-part2" --yes --repo "${{ github.repository }}" || true
+          for p in a0 a1 a2 a3 a4; do gh release delete-asset v2.13.3 "apk2133-$p" --yes --repo "${{ github.repository }}" || true; done
