@@ -19,6 +19,10 @@
 
 نسخة التطبيق الجاهزة للتركيب (APK) موجودة في صفحة الإصدارات: [Releases](../../releases)
 
+رابط ثابت لآخر إصدار (بيشتغل دايماً مهما نزل تحديث جديد):
+
+https://github.com/telecomatta15/ac1200-router-master/releases/latest/download/AC1200RouterMaster-latest.apk
+
 ## المطوّر
 
 حسين محمد
