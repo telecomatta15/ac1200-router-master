@@ -1,0 +1,24 @@
+name: latest-alias
+on:
+  workflow_dispatch:
+  push:
+    paths: ['.github/workflows/latest-alias.yml']
+  workflow_run:
+    workflows: ["attach-apk"]
+    types: [completed]
+permissions:
+  contents: write
+jobs:
+  alias:
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Copy newest APK to AC1200RouterMaster-latest.apk
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -e
+          TAG=$(gh release view --repo "$GITHUB_REPOSITORY" --json tagName -q .tagName)
+          SRC=$(gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json assets -q '.assets[].name' | grep -E '^AC1200RouterMaster-[0-9].*\.apk$' | sort -V | tail -1)
+          gh release download "$TAG" --repo "$GITHUB_REPOSITORY" -p "$SRC" -O AC1200RouterMaster-latest.apk
+          gh release upload "$TAG" --repo "$GITHUB_REPOSITORY" AC1200RouterMaster-latest.apk --clobber
