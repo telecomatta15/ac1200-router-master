@@ -10,27 +10,27 @@ jobs:
   attach:
     runs-on: ubuntu-latest
     steps:
-      - name: Download the temporary parts from v2.14.0
+      - name: Download the temporary parts from v2.14.1
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           mkdir -p parts
-          gh release download v2.14.0 --repo "${{ github.repository }}" --pattern 'apk2140-a*' --dir parts
+          gh release download v2.14.1 --repo "${{ github.repository }}" --pattern 'apk2141-a*' --dir parts
           ls -l parts
       - name: Assemble and verify the APK
         run: |
-          cat parts/apk2140-a0 parts/apk2140-a1 parts/apk2140-a2 parts/apk2140-a3 parts/apk2140-a4 > AC1200RouterMaster-2.14.0-universal.apk
-          ls -l AC1200RouterMaster-2.14.0-universal.apk
-          test "$(stat -c %s AC1200RouterMaster-2.14.0-universal.apk)" = "63470056"
-          echo "63d130774fee53e0ad9a12626be40da5bc1078ac3363523a22d318e0e2819032  AC1200RouterMaster-2.14.0-universal.apk" | sha256sum -c -
+          cat parts/apk2141-a0 parts/apk2141-a1 parts/apk2141-a2 parts/apk2141-a3 parts/apk2141-a4 > AC1200RouterMaster-2.14.1-universal.apk
+          ls -l AC1200RouterMaster-2.14.1-universal.apk
+          test "$(stat -c %s AC1200RouterMaster-2.14.1-universal.apk)" = "63470056"
+          echo "4b7e65ad6f43d267dc1c8855e97238fa331bad8036375f1d04062768da597c70  AC1200RouterMaster-2.14.1-universal.apk" | sha256sum -c -
       - name: Upload the APK and the fixed-name copy
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          cp AC1200RouterMaster-2.14.0-universal.apk AC1200RouterMaster-latest.apk
-          gh release upload v2.14.0 AC1200RouterMaster-2.14.0-universal.apk AC1200RouterMaster-latest.apk --clobber --repo "${{ github.repository }}"
+          cp AC1200RouterMaster-2.14.1-universal.apk AC1200RouterMaster-latest.apk
+          gh release upload v2.14.1 AC1200RouterMaster-2.14.1-universal.apk AC1200RouterMaster-latest.apk --clobber --repo "${{ github.repository }}"
       - name: Remove the temporary part files
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          for p in a0 a1 a2 a3 a4; do gh release delete-asset v2.14.0 "apk2140-$p" --yes --repo "${{ github.repository }}" || true; done
+          for p in a0 a1 a2 a3 a4; do gh release delete-asset v2.14.1 "apk2141-$p" --yes --repo "${{ github.repository }}" || true; done
