@@ -3,37 +3,34 @@ on:
   push:
     paths:
       - '.github/workflows/attach-apk.yml'
+  workflow_dispatch:
 permissions:
   contents: write
 jobs:
   attach:
     runs-on: ubuntu-latest
     steps:
-      - name: Download the temporary parts from v2.13.3
+      - name: Download the temporary parts from v2.14.0
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           mkdir -p parts
-          gh release download v2.13.3 --repo "${{ github.repository }}" --pattern 'apk2133-a*' --dir parts
+          gh release download v2.14.0 --repo "${{ github.repository }}" --pattern 'apk2140-a*' --dir parts
           ls -l parts
       - name: Assemble and verify the APK
         run: |
-          cat parts/apk2133-a0 parts/apk2133-a1 parts/apk2133-a2 parts/apk2133-a3 parts/apk2133-a4 > AC1200RouterMaster-2.13.3-universal.apk
-          ls -l AC1200RouterMaster-2.13.3-universal.apk
-          test "$(stat -c %s AC1200RouterMaster-2.13.3-universal.apk)" = "63470056"
-          echo "681ec88b3a6f891ef99491aa0c77a8048559b331db51d549722cadfd877092db  AC1200RouterMaster-2.13.3-universal.apk" | sha256sum -c -
-      - name: Upload the APK to v2.13.3
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: gh release upload v2.13.3 AC1200RouterMaster-2.13.3-universal.apk --clobber --repo "${{ github.repository }}"
-      - name: Verify the firmware asset
+          cat parts/apk2140-a0 parts/apk2140-a1 parts/apk2140-a2 parts/apk2140-a3 parts/apk2140-a4 > AC1200RouterMaster-2.14.0-universal.apk
+          ls -l AC1200RouterMaster-2.14.0-universal.apk
+          test "$(stat -c %s AC1200RouterMaster-2.14.0-universal.apk)" = "63470056"
+          echo "63d130774fee53e0ad9a12626be40da5bc1078ac3363523a22d318e0e2819032  AC1200RouterMaster-2.14.0-universal.apk" | sha256sum -c -
+      - name: Upload the APK and the fixed-name copy
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          gh release download v2.13.3 --repo "${{ github.repository }}" --pattern 'tclinux-AC1200-original.bin' --dir fw
-          echo "feb5ee2f6d90c0ddfc97ac1a889c98c5caf567b41bd5ab619803df9ca5ef89fb  fw/tclinux-AC1200-original.bin" | sha256sum -c -
+          cp AC1200RouterMaster-2.14.0-universal.apk AC1200RouterMaster-latest.apk
+          gh release upload v2.14.0 AC1200RouterMaster-2.14.0-universal.apk AC1200RouterMaster-latest.apk --clobber --repo "${{ github.repository }}"
       - name: Remove the temporary part files
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          for p in a0 a1 a2 a3 a4; do gh release delete-asset v2.13.3 "apk2133-$p" --yes --repo "${{ github.repository }}" || true; done
+          for p in a0 a1 a2 a3 a4; do gh release delete-asset v2.14.0 "apk2140-$p" --yes --repo "${{ github.repository }}" || true; done
